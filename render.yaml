@@ -3,8 +3,8 @@ services:
     name: campfire-server
     env: node
     rootDir: server
-    region: singapore # or oregon, frankfurt, etc.
-    plan: free # or starter
+    region: singapore
+    plan: free
     buildCommand: pnpm install && pnpm run build
     startCommand: pnpm run start
     healthCheckPath: /health
