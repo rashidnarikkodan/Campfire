@@ -25,7 +25,6 @@
   },
   "include": [
     "next-env.d.ts",
-    "server.ts",
     "next.config.ts",
     "postcss.config.mjs",
     "src/**/*.ts",
@@ -34,5 +33,5 @@
     ".next/dev/types/**/*.ts",
     "*.mts"
   ],
-  "exclude": ["node_modules", "client", "server"]
+  "exclude": ["node_modules"]
 }
