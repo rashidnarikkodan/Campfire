@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { MAX_VISIBLE_MESSAGES } from "@/lib/constants";
-import type { PeerInfo } from "@/server/roomManager";
+import type { PeerInfo } from "@/lib/types";
 
 export interface Message {
   id: string;

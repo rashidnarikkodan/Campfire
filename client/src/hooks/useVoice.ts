@@ -3,7 +3,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import type { Socket } from "socket.io-client";
 import { useVoiceStore } from "@/store/voiceStore";
-import type { PeerInfo } from "@/server/roomManager";
+import type { PeerInfo } from "@/lib/types";
 
 interface UseVoiceProps {
   socket: Socket | null;

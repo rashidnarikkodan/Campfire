@@ -4,7 +4,7 @@ import { useEffect, useCallback } from "react";
 import type { Socket } from "socket.io-client";
 import { useRoomStore } from "@/store/roomStore";
 import { useUserStore } from "@/store/userStore";
-import type { PeerInfo } from "@/server/roomManager";
+import type { PeerInfo } from "@/lib/types";
 
 export function useRoom({
   socket,

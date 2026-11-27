@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { useUserStore } from "@/store/userStore";
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL ?? "";
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001";
 
 export function useSocket() {
   const socketRef = useRef<Socket | null>(null);
@@ -12,18 +12,18 @@ export function useSocket() {
   const [connected, setConnected] = useState(false);
   const [connectionFailed, setConnectionFailed] = useState(false);
   const sessionId = useUserStore((s) => s.sessionId);
-  const displayName = useUserStore((s) => s.displayName);
 
   useEffect(() => {
     if (!sessionId) return;
 
     if (!socketRef.current) {
+      const displayName = useUserStore.getState().displayName;
       const socket = io(SOCKET_URL, {
         auth: { sessionId, displayName: displayName || undefined },
         transports: ["polling", "websocket"],
-        reconnectionAttempts: 10, // Bounded retries
+        reconnectionAttempts: 10,
         reconnectionDelay: 1000,
-        reconnectionDelayMax: 5000, // Exponential backoff up to 5s
+        reconnectionDelayMax: 5000,
         timeout: 10000,
       });
 
@@ -45,10 +45,6 @@ export function useSocket() {
       socket.on("disconnect", onDisconnect);
       socket.on("connect_error", onConnectError);
       socket.io.on("reconnect_failed", onReconnectFailed);
-
-      if (socket.connected) {
-        setConnected(true);
-      }
     }
 
     return () => {
