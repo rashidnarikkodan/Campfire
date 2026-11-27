@@ -17,7 +17,9 @@ export class ServerConfig {
     if (options.corsOrigin !== undefined) {
       this.corsOrigin = options.corsOrigin;
     } else if (process.env.CORS_ORIGIN && process.env.CORS_ORIGIN.trim() !== "*") {
-      this.corsOrigin = process.env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
+      this.corsOrigin = process.env.CORS_ORIGIN.split(",")
+        .map((o) => o.trim().replace(/\/+$/, ""))
+        .filter(Boolean);
     } else {
       this.corsOrigin = true;
     }
