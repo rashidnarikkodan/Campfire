@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Edit3, Flame, Mic, MicOff, RefreshCw } from "lucide-react";
+import { AlertTriangle, Flame, Mic, MicOff } from "lucide-react";
 import type { Socket } from "socket.io-client";
 import { useRoomStore } from "@/store/roomStore";
 import { useUserStore } from "@/store/userStore";
@@ -11,7 +11,6 @@ import { useVoice } from "@/hooks/useVoice";
 type PeerListProps = {
   socket: Socket | null;
   roomId?: string | null;
-  onUpdateName?: (newName: string) => void;
 };
 
 const initials = (name: string) =>
@@ -36,11 +35,9 @@ const isTypingTarget = (target: Element | null) =>
   target instanceof HTMLTextAreaElement ||
   target?.getAttribute("contenteditable") === "true";
 
-export default function PeerList({ socket, roomId, onUpdateName }: PeerListProps) {
+export default function PeerList({ socket, roomId }: PeerListProps) {
   const peers = useRoomStore((state) => state.peers);
   const localName = useUserStore((state) => state.displayName) ?? "you";
-  const setDisplayName = useUserStore((state) => state.setDisplayName);
-  const randomizeName = useUserStore((state) => state.randomizeName);
 
   const activeSpeakers = useVoiceStore((state) => state.activeSpeakers);
   const localSpeaking = useVoiceStore((state) => state.isSpeaking);
@@ -55,13 +52,10 @@ export default function PeerList({ socket, roomId, onUpdateName }: PeerListProps
     toggleMic,
   } = useVoice({ socket, roomId: roomId || null });
 
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [editingText, setEditingText] = useState("");
   const [reportedPeer, setReportedPeer] = useState<string | null>(null);
 
   const total = peers.length + 1;
 
-  // Spacebar Push-To-Talk listener
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (handsFreeMode) return;
@@ -88,29 +82,6 @@ export default function PeerList({ socket, roomId, onUpdateName }: PeerListProps
       window.removeEventListener("keyup", handleKeyUp);
     };
   }, [startSpeaking, stopSpeaking, handsFreeMode, hasMicPermission, requestMicPermission]);
-
-  const handleStartEdit = () => {
-    setEditingText(localName);
-    setIsEditingName(true);
-  };
-
-  const handleSaveName = () => {
-    const trimmed = editingText.trim();
-    if (trimmed && trimmed !== localName) {
-      setDisplayName(trimmed);
-      if (onUpdateName) {
-        onUpdateName(trimmed);
-      }
-    }
-    setIsEditingName(false);
-  };
-
-  const handleRollName = () => {
-    const newName = randomizeName();
-    if (onUpdateName) {
-      onUpdateName(newName);
-    }
-  };
 
   const handleReport = (targetSocketId: string, name: string) => {
     if (!socket) return;
