@@ -1,13 +1,13 @@
 import test, { describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { registerChatHandlers, sanitizeText } from "../src/server/chatHandler";
+import { registerChatHandlers, sanitizeText } from "./compat";
 import {
   findOrCreateRoom,
   joinRoom,
   rooms,
   resetRoomsForTesting,
-} from "../src/server/roomManager";
-import { getOrCreateSession, resetSessionsForTesting } from "../src/server/sessionManager";
+} from "./compat";
+import { getOrCreateSession, resetSessionsForTesting } from "./compat";
 
 function createMockSocket(id: string, sessionId?: string) {
   const emittedEvents: { event: string; data: any }[] = [];

@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { createServer, Server as HttpServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { io as ioc, Socket as ClientSocket } from "socket.io-client";
-import { registerRoomHandlers, resetRoomsForTesting } from "../src/server/roomManager";
-import { registerSignalHandlers } from "../src/server/signalHandler";
-import { resetRateLimitsForTesting } from "../src/server/rateLimiter";
-import { resetSessionsForTesting } from "../src/server/sessionManager";
+import { registerRoomHandlers, resetRoomsForTesting } from "./compat";
+import { registerSignalHandlers } from "./compat";
+import { resetRateLimitsForTesting } from "./compat";
+import { resetSessionsForTesting } from "./compat";
 
 function createTestServer(): Promise<{
   httpServer: HttpServer;

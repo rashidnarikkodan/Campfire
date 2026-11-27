@@ -6,7 +6,7 @@ import {
   updateSessionName,
   isValidUuid,
   resetSessionsForTesting,
-} from "../src/server/sessionManager";
+} from "./compat";
 import {
   findOrCreateRoom,
   joinRoom,
@@ -15,7 +15,7 @@ import {
   rooms,
   resetRoomsForTesting,
   RECONNECT_GRACE_MS,
-} from "../src/server/roomManager";
+} from "./compat";
 
 // Mock Socket.IO server and socket
 function createMockSocket(id: string, sessionId?: string) {
