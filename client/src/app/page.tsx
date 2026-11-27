@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Clock,
@@ -11,15 +8,20 @@ import {
   Users,
   Wind,
   Sparkles,
-  RefreshCw,
-  Edit3,
-  ArrowRight,
-  Radio,
   Lock,
 } from "lucide-react";
 import Campfire from "@/components/Campfire";
 import StarryNight from "@/components/StarryNight";
-import { useUserStore } from "@/store/userStore";
+import LiveStatsBadge from "@/components/LiveStatsBadge";
+import AliasSelector from "@/components/AliasSelector";
+import RoomCodeJoin from "@/components/RoomCodeJoin";
+
+export const dynamic = "force-dynamic";
+
+const SERVER_URL =
+  process.env.SERVER_URL ||
+  process.env.NEXT_PUBLIC_SOCKET_URL ||
+  "http://localhost:3001";
 
 const principles = [
   {
@@ -54,42 +56,25 @@ const principles = [
   },
 ];
 
-export default function HomePage() {
-  const displayName = useUserStore((s) => s.displayName) || "Gentle Ember";
-  const setDisplayName = useUserStore((s) => s.setDisplayName);
-  const randomizeName = useUserStore((s) => s.randomizeName);
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [nameInput, setNameInput] = useState("");
-  const [customRoomCode, setCustomRoomCode] = useState("");
-  const [stats, setStats] = useState<{ activeRooms: number; activePeers: number }>({
-    activeRooms: 0,
-    activePeers: 0,
-  });
-
-  useEffect(() => {
-    fetch("/api/stats")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.activeRooms === "number") {
-          setStats(data);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const handleStartEditing = () => {
-    setNameInput(displayName);
-    setIsEditing(true);
-  };
-
-  const handleSaveName = () => {
-    const trimmed = nameInput.trim();
-    if (trimmed) {
-      setDisplayName(trimmed);
+async function getInitialStats(): Promise<{ activeRooms: number; activePeers: number }> {
+  try {
+    const res = await fetch(`${SERVER_URL}/api/stats`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(1000),
+    });
+    if (!res.ok) return { activeRooms: 0, activePeers: 0 };
+    const data = await res.json();
+    if (data && typeof data.activeRooms === "number" && typeof data.activePeers === "number") {
+      return { activeRooms: data.activeRooms, activePeers: data.activePeers };
     }
-    setIsEditing(false);
-  };
+  } catch {
+    // Server may be offline during SSR; LiveStatsBadge will poll on mount
+  }
+  return { activeRooms: 0, activePeers: 0 };
+}
+
+export default async function HomePage() {
+  const initialStats = await getInitialStats();
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-forest-night text-ash select-none">
@@ -128,14 +113,7 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 -mt-8 sm:-mt-10 flex max-w-3xl flex-col items-center gap-4 sm:gap-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-ash/[0.06] px-3.5 py-1 text-[0.7rem] sm:text-xs uppercase tracking-widest text-flame border border-flame/20 backdrop-blur-md">
-            <Radio size={13} className="animate-pulse shrink-0" />
-            <span className="truncate">
-              {stats.activePeers > 0
-                ? `${stats.activePeers} ${stats.activePeers === 1 ? "stranger" : "strangers"} by ${stats.activeRooms} campfire(s)`
-                : "Live ephemeral circles"}
-            </span>
-          </div>
+          <LiveStatsBadge initialStats={initialStats} />
 
           <h1 className="text-3xl font-bold tracking-tight sm:text-6xl lg:text-7xl leading-tight text-ash px-2">
             Sit by the fire with strangers.
@@ -147,50 +125,7 @@ export default function HomePage() {
           </p>
 
           {/* User Alias Selector Card */}
-          <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-forest-night/60 px-4 py-2.5 backdrop-blur-xl border border-ash/[0.08] shadow-lg max-w-full">
-            <span className="text-xs text-smoke">Your presence:</span>
-            {isEditing ? (
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="text"
-                  value={nameInput}
-                  onChange={(e) => setNameInput(e.target.value.slice(0, 24))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleSaveName();
-                    if (e.key === "Escape") setIsEditing(false);
-                  }}
-                  className="campfire-input text-xs text-ash py-0.5 px-2.5 w-28 sm:w-36"
-                  autoFocus
-                />
-                <button
-                  onClick={handleSaveName}
-                  className="rounded-lg bg-flame/20 px-2.5 py-1 text-xs font-semibold text-flame hover:bg-flame/30 touch-manipulation min-h-[30px]"
-                >
-                  Save
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <strong className="text-xs font-semibold text-flame">{displayName}</strong>
-                <button
-                  onClick={handleStartEditing}
-                  title="Customize alias"
-                  aria-label="Rename alias"
-                  className="text-smoke/60 hover:text-ash transition p-1 touch-manipulation"
-                >
-                  <Edit3 size={13} />
-                </button>
-                <button
-                  onClick={() => randomizeName()}
-                  title="Roll another nature name"
-                  aria-label="Randomize alias"
-                  className="text-smoke/60 hover:text-flame transition p-1 touch-manipulation"
-                >
-                  <RefreshCw size={13} />
-                </button>
-              </div>
-            )}
-          </div>
+          <AliasSelector />
 
           {/* Action CTAs */}
           <div className="mt-2 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm sm:max-w-none px-4">
@@ -212,29 +147,7 @@ export default function HomePage() {
           </div>
 
           {/* Join with Room Code input */}
-          <div className="mt-2 flex items-center gap-2 campfire-input p-1.5 max-w-full overflow-hidden">
-            <input
-              type="text"
-              placeholder="Or enter room code (e.g. amber-hearth-102)"
-              value={customRoomCode}
-              onChange={(e) => setCustomRoomCode(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && customRoomCode.trim()) {
-                  window.location.assign(`/room?room=${encodeURIComponent(customRoomCode.trim())}`);
-                }
-              }}
-              className="w-48 sm:w-72 bg-transparent px-3 py-1 text-xs text-ash placeholder:text-smoke/50 focus:outline-none shrink"
-            />
-            <Link
-              href={customRoomCode.trim() ? `/room?room=${encodeURIComponent(customRoomCode.trim())}` : "#"}
-              className={`inline-flex items-center gap-1 rounded-lg bg-flame/20 px-3 py-2 text-xs font-semibold text-flame hover:bg-flame hover:text-forest-night transition touch-manipulation shrink-0 ${
-                !customRoomCode.trim() ? "pointer-events-none opacity-40" : ""
-              }`}
-            >
-              <span>Join</span>
-              <ArrowRight size={12} />
-            </Link>
-          </div>
+          <RoomCodeJoin />
         </div>
       </section>
 
@@ -276,8 +189,8 @@ export default function HomePage() {
       {/* Atmospheric Quote & Closing */}
       <section className="relative z-10 mx-auto flex min-h-[35svh] max-w-3xl flex-col items-center justify-center px-4 sm:px-6 py-12 sm:py-20 text-center">
         <blockquote className="text-lg font-light leading-relaxed text-ash/80 sm:text-2xl italic">
-          "Sometimes the most honest words are shared with people you will never see again, under a
-          sky that forgets everything by dawn."
+          &ldquo;Sometimes the most honest words are shared with people you will never see again, under a
+          sky that forgets everything by dawn.&rdquo;
         </blockquote>
 
         <div className="mt-8 sm:mt-10 w-full max-w-xs sm:max-w-none">
