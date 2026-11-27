@@ -12,6 +12,7 @@ import ChatPanel from "@/components/ChatPanel";
 import PeerList from "@/components/PeerList";
 import RoomHeader from "@/components/RoomHeader";
 import StarryNight from "@/components/StarryNight";
+import { VoiceProvider } from "@/components/VoiceProvider";
 
 export default function RoomClient({
   targetRoomId,
@@ -26,10 +27,11 @@ export default function RoomClient({
     targetRoomId,
     isPrivate,
   });
-  const { audioAutoplayBlocked, ensureAudioContextActive } = useVoice({
+  const voice = useVoice({
     socket,
     roomId,
   });
+  const { audioAutoplayBlocked, ensureAudioContextActive } = voice;
   const intensity = useFireIntensity();
   const [activeTab, setActiveTab] = useState<"campfire" | "chat">("campfire");
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
@@ -143,10 +145,11 @@ export default function RoomClient({
   }
 
   return (
-    <main
-      onClick={ensureAudioContextActive}
-      className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-forest-night text-ash"
-    >
+    <VoiceProvider value={voice}>
+      <main
+        onClick={ensureAudioContextActive}
+        className="relative flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-forest-night text-ash"
+      >
       <StarryNight />
 
       {/* Sticky Top Header with Mobile Chat/Fire Switcher at Top-Right */}
@@ -237,6 +240,7 @@ export default function RoomClient({
           />
         </aside>
       </div>
-    </main>
+      </main>
+    </VoiceProvider>
   );
 }

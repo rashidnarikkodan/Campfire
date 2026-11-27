@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${inter.variable} min-h-screen font-sans bg-forest-night text-ash antialiased select-none`}>
         <ClientInit />
-        <Analytics />
+        {process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === "true" && <Analytics />}
         {children}
       </body>
     </html>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Mic, Volume2, X, Settings, Check, Play, RefreshCw, Edit3 } from "lucide-react";
 import type { Socket } from "socket.io-client";
-import { useVoice } from "@/hooks/useVoice";
+import { useVoiceContext } from "@/components/VoiceProvider";
 import { useUserStore } from "@/store/userStore";
 
 type AudioSettingsModalProps = {
@@ -35,7 +35,7 @@ export default function AudioSettingsModal({
     refreshDevices,
     requestMicPermission,
     hasMicPermission,
-  } = useVoice({ socket, roomId });
+  } = useVoiceContext();
 
   const [testPlaying, setTestPlaying] = useState(false);
 

@@ -6,7 +6,7 @@ import type { Socket } from "socket.io-client";
 import { useRoomStore } from "@/store/roomStore";
 import { useUserStore } from "@/store/userStore";
 import { useVoiceStore } from "@/store/voiceStore";
-import { useVoice } from "@/hooks/useVoice";
+import { useVoiceContext } from "@/components/VoiceProvider";
 
 type PeerListProps = {
   socket: Socket | null;
@@ -50,7 +50,7 @@ export default function PeerList({ socket, roomId }: PeerListProps) {
     startSpeaking,
     stopSpeaking,
     toggleMic,
-  } = useVoice({ socket, roomId: roomId || null });
+  } = useVoiceContext();
 
   const [reportedPeer, setReportedPeer] = useState<string | null>(null);
 
